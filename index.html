@@ -324,7 +324,7 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc }
+  import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc, updateDoc }
     from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
   const TMDB_KEY = "e32cd489d269f3ecd619cbcabf155e88";
@@ -519,7 +519,12 @@
       btn.disabled = true;
       try {
         await setDoc(doc(db, "reservations", id), { prenom: p, date: Date.now() });
+        // Le film passe dans la collection
+        await updateDoc(doc(db, "films", id), { statut: "possede" });
         reservations.set(id, p);
+        f.statut = "possede";
+        currentTab = "possede";
+        document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x.dataset.tab === currentTab));
         closeModal(); render();
         toast("C'est noté, merci");
       } catch (e) {
@@ -606,6 +611,7 @@
           <button class="btn green" data-s="possede">Je l'ai en DVD</button>
           <button class="btn orange" data-s="wishlist">Je le veux</button>
         </div>
+        <div id="offer-choice"></div>
       </div>`;
     modal.classList.add("open");
     modalContent.querySelector(".close").onclick = closeModal;
@@ -613,10 +619,9 @@
       if (m.poster_path) openLightbox(poster(m.poster_path, "original"));
     };
 
-    modalContent.querySelectorAll("[data-s]").forEach(b => b.onclick = async () => {
-      b.disabled = true;
+    async function save(statut, prenom) {
       const film = {
-        statut: b.dataset.s,
+        statut,
         title: m.title,
         poster_path: m.poster_path || "",
         release_date: m.release_date || "",
@@ -625,19 +630,45 @@
         genres: (m.genres || []).map(g => ({ name: g.name })),
         date: Date.now()
       };
-      try {
-        await setDoc(doc(db, "films", String(m.id)), film);
-        films.push({ id: String(m.id), ...film });
-        currentTab = film.statut;
-        document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x.dataset.tab === currentTab));
-        closeModal(); render();
-        toast("Film ajouté");
-      } catch (e) {
-        console.error(e);
-        b.disabled = false;
-        toast("Erreur lors de l'ajout");
+      await setDoc(doc(db, "films", String(m.id)), film);
+      films.push({ id: String(m.id), ...film });
+      if (prenom) {
+        await setDoc(doc(db, "reservations", String(m.id)), { prenom, date: Date.now() });
+        reservations.set(String(m.id), prenom);
       }
-    });
+      currentTab = statut;
+      document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x.dataset.tab === currentTab));
+      closeModal(); render();
+      toast("Film ajouté");
+    }
+
+    modalContent.querySelector('[data-s="possede"]').onclick = async e => {
+      e.target.disabled = true;
+      try { await save("possede", null); }
+      catch (err) { console.error(err); e.target.disabled = false; toast("Erreur lors de l'ajout"); }
+    };
+
+    modalContent.querySelector('[data-s="wishlist"]').onclick = () => {
+      $("offer-choice").innerHTML = `
+        <div class="offer-box">
+          <div class="label">Tu veux l'offrir ?</div>
+          <input type="text" id="add-prenom" placeholder="Ton prénom" maxlength="30">
+          <button class="btn" id="add-offrir">Je l'offre</button>
+          <button class="btn orange" id="add-wish">Non, juste en wishlist</button>
+        </div>`;
+      $("add-wish").onclick = async e => {
+        e.target.disabled = true;
+        try { await save("wishlist", null); }
+        catch (err) { console.error(err); e.target.disabled = false; toast("Erreur lors de l'ajout"); }
+      };
+      $("add-offrir").onclick = async e => {
+        const p = $("add-prenom").value.trim();
+        if (!p) { toast("Entre ton prénom"); return; }
+        e.target.disabled = true;
+        try { await save("possede", p); }
+        catch (err) { console.error(err); e.target.disabled = false; toast("Erreur lors de l'ajout"); }
+      };
+    };
   }
 
   /* ---------- Onglets ---------- */

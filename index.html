@@ -310,7 +310,7 @@
   const searchInput = $("search"), dropdown = $("dropdown"), clearBtn = $("clear");
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
-    ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" }[c]));
+  ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" }[c]));
   const poster = (p, size = "w342") => p ? `https://image.tmdb.org/t/p/${size}${p}` : "";
   const year = d => (d || "").slice(0, 4);
 

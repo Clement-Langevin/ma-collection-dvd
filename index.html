@@ -303,14 +303,13 @@
   let films = [];
   let reservations = new Map();
   let currentTab = "possede";
-  const mode = "browse";
 
   const $ = id => document.getElementById(id);
   const grid = $("grid"), modal = $("modal"), modalContent = $("modal-content");
   const searchInput = $("search"), dropdown = $("dropdown"), clearBtn = $("clear");
 
-  const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
-  ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" }[c]));
+  // Échappe le HTML sans utiliser d'entités (ne peut pas être abîmé par un copier-coller)
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
   const poster = (p, size = "w342") => p ? `https://image.tmdb.org/t/p/${size}${p}` : "";
   const year = d => (d || "").slice(0, 4);
 
@@ -328,14 +327,19 @@
   async function init() {
     grid.innerHTML = "<p style='text-align:center;grid-column:1/-1;color:#7d7d7d;font-family:var(--mono);font-size:.8rem;letter-spacing:.2em;text-transform:uppercase'>Chargement</p>";
 
-    const [fSnap, rSnap] = await Promise.all([
-      getDocs(collection(db, "films")),
-      getDocs(collection(db, "reservations"))
-    ]);
+    try {
+      const [fSnap, rSnap] = await Promise.all([
+        getDocs(collection(db, "films")),
+        getDocs(collection(db, "reservations"))
+      ]);
 
-    films = [];
-    fSnap.forEach(d => films.push({ id: d.id, ...d.data() }));
-    rSnap.forEach(d => reservations.set(d.id, d.data().prenom || "quelqu'un"));
+      films = [];
+      fSnap.forEach(d => films.push({ id: d.id, ...d.data() }));
+      rSnap.forEach(d => reservations.set(d.id, d.data().prenom || "quelqu'un"));
+    } catch (e) {
+      console.error(e);
+      toast("Erreur de chargement des données");
+    }
 
     render();
   }
@@ -374,6 +378,7 @@
   /* ---------- Fiche d'un film de la liste ---------- */
   function openFilm(id) {
     const f = films.find(x => x.id === id);
+    if (!f) return;
     const prenom = reservations.get(id);
     const genres = (f.genres || []).map(g => g.name).join(", ");
 
@@ -465,8 +470,15 @@
 
   async function searchAdd(q) {
     const box = $("add-results");
+    if (!box) return;
     if (q.length < 2) { box.innerHTML = ""; return; }
-    const data = await tmdb("search/movie", `&query=${encodeURIComponent(q)}`);
+    let data;
+    try {
+      data = await tmdb("search/movie", `&query=${encodeURIComponent(q)}`);
+    } catch (e) {
+      box.innerHTML = `<div class="empty">Erreur de connexion à TMDB</div>`;
+      return;
+    }
     const res = (data.results || []).slice(0, 8);
     box.innerHTML = res.length ? res.map(m => {
       const exists = films.find(f => f.id === String(m.id));
@@ -516,6 +528,7 @@
         closeModal(); render();
         toast("Film ajouté");
       } catch (e) {
+        console.error(e);
         b.disabled = false;
         toast("Erreur lors de l'ajout");
       }

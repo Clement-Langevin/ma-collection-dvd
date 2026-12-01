@@ -252,7 +252,20 @@
   .btn.orange { border-color: var(--orange); color: var(--orange); }
   .btn.danger { border-color: var(--red); color: var(--red); }
   .btn.danger:hover { background: var(--red); color: #000; }
+  .btn.ghost { border-color: var(--line2); color: var(--muted); }
+  .btn.ghost:hover { background: var(--line2); color: var(--text); }
   .btn:disabled { opacity: .4; cursor: default; }
+
+  /* Ajout manuel */
+  .manual-box {
+    margin-top: 14px; padding: 14px; border: 1px dashed var(--line2);
+  }
+  .manual-box .label {
+    font-family: var(--mono); font-size: .62rem; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+  }
+  .manual-row { display: flex; gap: 12px; }
+  .manual-row > div { flex: 1; }
 
   /* Agrandissement de l'affiche */
   .lightbox {
@@ -282,6 +295,7 @@
     .modal-text { width: 100%; }
     .btn-add { margin: 14px 0 0; }
     .grid { gap: 26px 16px; padding: 0 16px 80px; }
+    .manual-row { flex-direction: column; gap: 0; }
   }
 </style>
 </head>
@@ -386,20 +400,6 @@
     if (!$("search-wrap").contains(e.target)) dropdown.classList.remove("open");
   });
 
-  /* ---------- Réservations : passage au vert après 30 jours ---------- */
-  async function expireReservations() {
-    const limite = Date.now() - JOURS_AVANT_VERT * 24 * 60 * 60 * 1000;
-    const aExpirer = [...reservations.entries()].filter(([, r]) => r.date && r.date < limite);
-    for (const [id] of aExpirer) {
-      try {
-        await deleteDoc(doc(db, "reservations", id));
-        reservations.delete(id);
-      } catch (e) {
-        console.warn("Réservation non expirée :", id, e);
-      }
-    }
-  }
-
   /* ---------- Chargement ---------- */
   async function init() {
     grid.innerHTML = "<p style='text-align:center;grid-column:1/-1;color:#7d7d7d;font-family:var(--mono);font-size:.8rem;letter-spacing:.2em;text-transform:uppercase'>Chargement</p>";
@@ -412,7 +412,6 @@
       fSnap.forEach(d => films.push({ id: d.id, ...d.data() }));
       reservations = new Map();
       rSnap.forEach(d => reservations.set(d.id, { prenom: d.data().prenom || "quelqu'un", date: d.data().date || 0 }));
-      await expireReservations();
       render();
     } catch (e) {
       console.error(e);
@@ -420,13 +419,20 @@
     }
   }
 
-  /* ---------- Grille ---------- */
+  /* ---------- Réservations : passage au vert après 30 jours ---------- */
+  function estRecu(id) {
+    const r = reservations.get(id);
+    if (!r || !r.date) return false;
+    return Date.now() - r.date >= JOURS_AVANT_VERT * 24 * 60 * 60 * 1000;
+  }
+
   function ledFor(f) {
-    if (reservations.has(f.id)) return "red";
+    if (reservations.has(f.id)) return estRecu(f.id) ? "green" : "red";
     if (f.statut === "possede") return "green";
     return "orange";
   }
 
+  /* ---------- Grille ---------- */
   function render() {
     const q = searchInput.value.trim().toLowerCase();
     let list = films.filter(f => f.statut === currentTab);
@@ -574,7 +580,7 @@
     };
   }
 
-  /* ---------- Ajouter un film (TMDB) ---------- */
+  /* ---------- Ajouter un film (TMDB + saisie manuelle) ---------- */
   $("btn-add").onclick = () => {
     modalContent.innerHTML = `
       <button class="close">&times;</button>
@@ -583,13 +589,97 @@
         <div class="meta">Tape le titre, puis choisis le bon résultat</div>
         <input type="text" id="add-q" placeholder="Titre du film" autocomplete="off">
         <div id="add-results"></div>
+        <div style="margin-top:14px">
+          <button class="btn ghost" id="btn-manuel">Je ne trouve pas, ajouter à la main</button>
+        </div>
+        <div id="manual-zone"></div>
       </div>`;
     modal.classList.add("open");
     modalContent.querySelector(".close").onclick = closeModal;
     const input = $("add-q");
     input.focus();
     input.addEventListener("input", () => searchAdd(input.value.trim()));
+    $("btn-manuel").onclick = () => openManual(input.value.trim());
   };
+
+  function openManual(titreInitial = "") {
+    $("manual-zone").innerHTML = `
+      <div class="manual-box">
+        <div class="label">Ajout manuel</div>
+        <input type="text" id="m-title" placeholder="Titre du film *" maxlength="120" value="${esc(titreInitial)}">
+        <div class="manual-row">
+          <div><input type="text" id="m-year" placeholder="Année" maxlength="4"></div>
+          <div><input type="text" id="m-runtime" placeholder="Durée (min)" maxlength="4"></div>
+        </div>
+        <input type="text" id="m-poster" placeholder="Lien de l'affiche (facultatif)">
+        <input type="text" id="m-overview" placeholder="Résumé (facultatif)" maxlength="600">
+        <div style="margin-top:6px">
+          <button class="btn green" data-m="possede">J'ai le DVD</button>
+          <button class="btn orange" data-m="wishlist">Wish list</button>
+          <button class="btn" data-m="offrir">Offrir</button>
+        </div>
+        <div id="m-offer"></div>
+      </div>`;
+    $("m-title").focus();
+
+    const lire = () => {
+      const title = $("m-title").value.trim();
+      if (!title) { toast("Entre un titre"); return null; }
+      const y = $("m-year").value.trim();
+      return {
+        title,
+        poster_path: $("m-poster").value.trim(),
+        release_date: /^\d{4}$/.test(y) ? `${y}-01-01` : "",
+        overview: $("m-overview").value.trim(),
+        runtime: parseInt($("m-runtime").value, 10) || 0,
+        genres: []
+      };
+    };
+
+    async function saveManual(statut, prenom, b) {
+      const data = lire();
+      if (!data) { b.disabled = false; return; }
+      const id = "manuel-" + Date.now();
+      const film = { statut, ...data, date: Date.now() };
+      await setDoc(doc(db, "films", id), film);
+      films.push({ id, ...film });
+      if (prenom) {
+        const date = Date.now();
+        await setDoc(doc(db, "reservations", id), { prenom, date });
+        reservations.set(id, { prenom, date });
+      }
+      currentTab = statut === "wishlist" ? "wishlist" : "possede";
+      document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x.dataset.tab === currentTab));
+      closeModal(); render();
+      toast("Film ajouté");
+    }
+
+    const fail = (b, err) => { console.error(err); b.disabled = false; toast("Erreur lors de l'ajout"); };
+
+    modalContent.querySelectorAll("[data-m]").forEach(b => {
+      b.onclick = async () => {
+        const s = b.dataset.m;
+        if (s === "offrir") {
+          if (!lire()) return;
+          $("m-offer").innerHTML = `
+            <div class="offer-box">
+              <div class="label">Qui offre ce film ?</div>
+              <input type="text" id="m-prenom" placeholder="Ton prénom" maxlength="30">
+              <button class="btn" id="m-offrir-ok">Valider l'offre</button>
+            </div>`;
+          $("m-offrir-ok").onclick = async e => {
+            const p = $("m-prenom").value.trim();
+            if (!p) { toast("Entre ton prénom"); return; }
+            e.target.disabled = true;
+            try { await saveManual("possede", p, e.target); } catch (err) { fail(e.target, err); }
+          };
+          return;
+        }
+        b.disabled = true;
+        try { await saveManual(s, null, b); } catch (err) { fail(b, err); }
+      };
+    });
+  }
 
   async function searchAdd(q) {
     const box = $("add-results");

@@ -366,7 +366,13 @@
   const lightbox = $("lightbox"), lightboxImg = $("lightbox-img");
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
-  const poster = (p, size = "w342") => p ? `https://image.tmdb.org/t/p/${size}${p}` : "";
+
+  // Accepte soit un chemin TMDB (/abc.jpg), soit un lien complet (https://...)
+  const poster = (p, size = "w342") => {
+    if (!p) return "";
+    if (/^https?:\/\//i.test(p)) return p;
+    return `https://image.tmdb.org/t/p/${size}${p}`;
+  };
   const year = d => (d || "").slice(0, 4);
 
   function toast(msg) {
@@ -460,7 +466,7 @@
     grid.querySelectorAll(".card").forEach(c => c.onclick = () => openFilm(c.dataset.id));
   }
 
-  /* ---------- Recherche (hors films déjà présents) ---------- */
+  /* ---------- Recherche ---------- */
   searchInput.addEventListener("input", () => {
     const q = searchInput.value.trim().toLowerCase();
     clearBtn.style.display = q ? "block" : "none";

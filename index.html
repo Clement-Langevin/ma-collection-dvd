@@ -329,6 +329,7 @@
 
   const TMDB_KEY = "e32cd489d269f3ecd619cbcabf155e88";
   const CODE_RETRAIT = "050324";
+  const JOURS_AVANT_VERT = 30;
   const firebaseConfig = {
     apiKey: "AIzaSyAepwyawObE-3kPJCf9Rh4bjml5rbr-eDQ",
     authDomain: "films-dvd.firebaseapp.com",
@@ -342,7 +343,7 @@
   const db = getFirestore(app);
 
   let films = [];
-  let reservations = new Map();
+  let reservations = new Map();   // id -> { prenom, date }
   let currentTab = "possede";
 
   const $ = id => document.getElementById(id);
@@ -385,6 +386,20 @@
     if (!$("search-wrap").contains(e.target)) dropdown.classList.remove("open");
   });
 
+  /* ---------- Réservations : passage au vert après 30 jours ---------- */
+  async function expireReservations() {
+    const limite = Date.now() - JOURS_AVANT_VERT * 24 * 60 * 60 * 1000;
+    const aExpirer = [...reservations.entries()].filter(([, r]) => r.date && r.date < limite);
+    for (const [id] of aExpirer) {
+      try {
+        await deleteDoc(doc(db, "reservations", id));
+        reservations.delete(id);
+      } catch (e) {
+        console.warn("Réservation non expirée :", id, e);
+      }
+    }
+  }
+
   /* ---------- Chargement ---------- */
   async function init() {
     grid.innerHTML = "<p style='text-align:center;grid-column:1/-1;color:#7d7d7d;font-family:var(--mono);font-size:.8rem;letter-spacing:.2em;text-transform:uppercase'>Chargement</p>";
@@ -396,7 +411,8 @@
       films = [];
       fSnap.forEach(d => films.push({ id: d.id, ...d.data() }));
       reservations = new Map();
-      rSnap.forEach(d => reservations.set(d.id, d.data().prenom || "quelqu'un"));
+      rSnap.forEach(d => reservations.set(d.id, { prenom: d.data().prenom || "quelqu'un", date: d.data().date || 0 }));
+      await expireReservations();
       render();
     } catch (e) {
       console.error(e);
@@ -423,14 +439,14 @@
     }
 
     grid.innerHTML = list.map(f => {
-      const prenom = reservations.get(f.id);
+      const r = reservations.get(f.id);
       return `
         <div class="card" data-id="${esc(f.id)}">
           <div class="frame"><img src="${poster(f.poster_path)}" alt="${esc(f.title)}" loading="lazy"></div>
           <div class="info">
             <h3><i class="led ${ledFor(f)}"></i>${esc(f.title)}</h3>
             <div class="sub">${year(f.release_date)}</div>
-            ${prenom ? `<div class="pris">Offert par ${esc(prenom)}</div>` : ""}
+            ${r ? `<div class="pris">Offert par ${esc(r.prenom)}</div>` : ""}
           </div>
         </div>`;
     }).join("");
@@ -474,13 +490,13 @@
   function openFilm(id) {
     const f = films.find(x => x.id === id);
     if (!f) return;
-    const prenom = reservations.get(id);
+    const r = reservations.get(id);
     const genres = (f.genres || []).map(g => g.name).join(", ");
     const isWish = f.statut === "wishlist";
 
     let bloc = "";
-    if (prenom) {
-      bloc = `<div class="status-line" style="color:var(--red)">Offert par ${esc(prenom)}</div>`;
+    if (r) {
+      bloc = `<div class="status-line" style="color:var(--red)">Offert par ${esc(r.prenom)}</div>`;
     } else if (isWish) {
       bloc = `
         <div class="offer-box">
@@ -518,10 +534,10 @@
       if (!p) { toast("Entre ton prénom"); return; }
       btn.disabled = true;
       try {
-        await setDoc(doc(db, "reservations", id), { prenom: p, date: Date.now() });
-        // Le film passe dans la collection
+        const date = Date.now();
+        await setDoc(doc(db, "reservations", id), { prenom: p, date });
         await updateDoc(doc(db, "films", id), { statut: "possede" });
-        reservations.set(id, p);
+        reservations.set(id, { prenom: p, date });
         f.statut = "possede";
         currentTab = "possede";
         document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x.dataset.tab === currentTab));
@@ -608,8 +624,9 @@
         <div class="meta">${year(m.release_date)}${m.runtime ? " / " + m.runtime + " min" : ""}</div>
         <p>${esc(m.overview) || "Pas de description disponible."}</p>
         <div style="margin-top:18px">
-          <button class="btn green" data-s="possede">Je l'ai en DVD</button>
-          <button class="btn orange" data-s="wishlist">Je le veux</button>
+          <button class="btn green" data-s="possede">J'ai le DVD</button>
+          <button class="btn orange" data-s="wishlist">Wish list</button>
+          <button class="btn" data-s="offrir">Offrir</button>
         </div>
         <div id="offer-choice"></div>
       </div>`;
@@ -633,40 +650,40 @@
       await setDoc(doc(db, "films", String(m.id)), film);
       films.push({ id: String(m.id), ...film });
       if (prenom) {
-        await setDoc(doc(db, "reservations", String(m.id)), { prenom, date: Date.now() });
-        reservations.set(String(m.id), prenom);
+        const date = Date.now();
+        await setDoc(doc(db, "reservations", String(m.id)), { prenom, date });
+        reservations.set(String(m.id), { prenom, date });
       }
-      currentTab = statut;
+      currentTab = statut === "wishlist" ? "wishlist" : "possede";
       document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x.dataset.tab === currentTab));
       closeModal(); render();
       toast("Film ajouté");
     }
 
+    const fail = (b, err) => { console.error(err); b.disabled = false; toast("Erreur lors de l'ajout"); };
+
     modalContent.querySelector('[data-s="possede"]').onclick = async e => {
       e.target.disabled = true;
-      try { await save("possede", null); }
-      catch (err) { console.error(err); e.target.disabled = false; toast("Erreur lors de l'ajout"); }
+      try { await save("possede", null); } catch (err) { fail(e.target, err); }
     };
 
-    modalContent.querySelector('[data-s="wishlist"]').onclick = () => {
+    modalContent.querySelector('[data-s="wishlist"]').onclick = async e => {
+      e.target.disabled = true;
+      try { await save("wishlist", null); } catch (err) { fail(e.target, err); }
+    };
+
+    modalContent.querySelector('[data-s="offrir"]').onclick = () => {
       $("offer-choice").innerHTML = `
         <div class="offer-box">
-          <div class="label">Tu veux l'offrir ?</div>
+          <div class="label">Qui offre ce film ?</div>
           <input type="text" id="add-prenom" placeholder="Ton prénom" maxlength="30">
-          <button class="btn" id="add-offrir">Je l'offre</button>
-          <button class="btn orange" id="add-wish">Non, juste en wishlist</button>
+          <button class="btn" id="add-offrir-ok">Valider l'offre</button>
         </div>`;
-      $("add-wish").onclick = async e => {
-        e.target.disabled = true;
-        try { await save("wishlist", null); }
-        catch (err) { console.error(err); e.target.disabled = false; toast("Erreur lors de l'ajout"); }
-      };
-      $("add-offrir").onclick = async e => {
+      $("add-offrir-ok").onclick = async e => {
         const p = $("add-prenom").value.trim();
         if (!p) { toast("Entre ton prénom"); return; }
         e.target.disabled = true;
-        try { await save("possede", p); }
-        catch (err) { console.error(err); e.target.disabled = false; toast("Erreur lors de l'ajout"); }
+        try { await save("possede", p); } catch (err) { fail(e.target, err); }
       };
     };
   }

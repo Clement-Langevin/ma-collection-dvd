@@ -46,139 +46,137 @@
     animation: grain 1s steps(6) infinite;
   }
   @keyframes grain {
-    0%   { transform: translate(0,0); }
-    20%  { transform: translate(-4%, 3%); }
-    40%  { transform: translate(3%, -5%); }
-    60%  { transform: translate(-5%, -2%); }
-    80%  { transform: translate(4%, 4%); }
-    100% { transform: translate(0,0); }
-  }
-  /* Vignette */
-  body::after {
-    content: "";
-    position: fixed; inset: 0;
-    pointer-events: none; z-index: 998;
-    background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.75) 100%);
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-3%, 2%); }
+    40% { transform: translate(2%, -4%); }
+    60% { transform: translate(-4%, 3%); }
+    80% { transform: translate(3%, -2%); }
   }
 
   /* En-tête */
-  header { text-align: center; padding: 70px 20px 12px; position: relative; }
+  header { text-align: center; padding: 56px 20px 26px; }
   .kicker {
-    font-family: var(--mono); font-size: .72rem; letter-spacing: .35em;
-    text-transform: uppercase; color: var(--muted); margin-bottom: 18px;
+    font-family: var(--mono); font-size: .7rem; letter-spacing: .4em;
+    text-transform: uppercase; color: var(--muted);
   }
-  header h1 {
+  h1 {
     font-family: var(--serif); font-weight: 800;
-    font-size: clamp(2.4rem, 7vw, 4.4rem);
-    line-height: 1; letter-spacing: -.01em; color: var(--paper);
+    font-size: clamp(2.2rem, 6vw, 3.6rem); margin-top: 10px; line-height: 1;
   }
-  header h1 em { font-style: italic; font-weight: 500; color: #fff; }
-  .rule { width: 60px; height: 1px; background: var(--line2); margin: 26px auto 16px; }
+  h1 em { font-style: italic; font-weight: 500; color: var(--paper); }
+  .rule {
+    width: 60px; height: 1px; background: var(--line2);
+    margin: 22px auto 0;
+  }
 
   /* Recherche */
-  .search-wrap { position: relative; width: 92%; max-width: 600px; margin: 34px auto 10px; z-index: 50; }
+  .search-wrap { position: relative; max-width: 560px; margin: 0 auto; padding: 0 20px; }
   .search-box {
-    display: flex; align-items: center; gap: 12px;
-    background: rgba(8,8,8,.9);
-    border: 1px solid var(--line2);
-    padding: 0 16px; transition: .25s;
-    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    display: flex; align-items: center; gap: 10px;
+    background: var(--card); border: 1px solid var(--line);
+    padding: 12px 16px;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
   }
-  .search-box:focus-within { border-color: var(--paper); background: #0c0c0c; }
-  .search-box svg { width: 17px; height: 17px; stroke: var(--muted); fill: none; stroke-width: 1.6; flex-shrink: 0; }
+  .search-box svg { width: 18px; height: 18px; stroke: var(--muted); fill: none; stroke-width: 2; flex-shrink: 0; }
   .search-box input {
     flex: 1; background: none; border: none; outline: none;
-    color: var(--text); font-family: var(--mono); font-size: .92rem;
-    padding: 17px 0; letter-spacing: .03em;
+    color: var(--text); font-family: var(--mono); font-size: .9rem;
   }
-  .search-box input::placeholder { color: #555; }
-  .search-box .clear { background: none; border: none; color: var(--muted); font-size: 1.3rem; cursor: pointer; display: none; }
-  .search-box .clear:hover { color: var(--text); }
-
+  .search-box .clear {
+    background: none; border: none; color: var(--muted);
+    font-size: 1.3rem; cursor: pointer; display: none;
+  }
+  .search-box input:not(:placeholder-shown) ~ .clear { display: block; }
   .dropdown {
-    display: none; position: absolute; top: calc(100% + 6px); left: 0; right: 0;
-    background: #0a0a0a; border: 1px solid var(--line2);
-    box-shadow: 0 25px 60px rgba(0,0,0,.9);
-    max-height: 70vh; overflow-y: auto;
+    position: absolute; left: 20px; right: 20px; top: 100%; margin-top: 6px;
+    background: var(--card2); border: 1px solid var(--line2);
+    max-height: 360px; overflow-y: auto; display: none; z-index: 50;
   }
   .dropdown.open { display: block; }
   .result {
-    display: flex; align-items: center; gap: 14px;
-    padding: 9px 14px; cursor: pointer; transition: .15s;
-    border-bottom: 1px solid #161616;
+    display: flex; gap: 12px; align-items: center; padding: 9px 12px;
+    cursor: pointer; border-bottom: 1px solid var(--line);
   }
   .result:last-child { border-bottom: none; }
-  .result:hover { background: #151515; }
-  .result img, .result .noimg {
-    width: 42px; height: 63px; flex: 0 0 42px;
-    object-fit: cover; background: var(--card2); filter: grayscale(.3);
-    border: 1px solid var(--line);
-  }
-  .result .t { font-family: var(--serif); font-weight: 600; font-size: 1rem; display: flex; align-items: center; gap: 10px; }
-  .result .m { font-family: var(--mono); color: var(--muted); font-size: .7rem; margin-top: 5px; letter-spacing: .06em; text-transform: uppercase; }
-  .star { color: #d9b44a; }
-  .dropdown .empty, #add-results .empty { padding: 20px; text-align: center; color: var(--muted); font-family: var(--mono); font-size: .8rem; }
+  .result:hover { background: #1c1c1c; }
+  .result img { width: 34px; height: 51px; object-fit: cover; flex-shrink: 0; background: #1a1a1a; }
+  .result .t { font-family: var(--serif); font-size: .95rem; }
+  .result .m { font-family: var(--mono); font-size: .65rem; color: var(--muted); letter-spacing: .08em; margin-top: 3px; }
+  .empty { padding: 14px; font-family: var(--mono); font-size: .7rem; color: var(--muted); text-align: center; }
 
   /* Onglets */
-  .tabs { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 34px 16px 22px; flex-wrap: wrap; }
+  .tabs {
+    display: flex; justify-content: center; gap: 0; flex-wrap: wrap;
+    margin: 30px auto 0; max-width: 720px; padding: 0 20px;
+  }
   .tab {
-    background: none; color: var(--muted);
-    border: none; border-bottom: 1px solid transparent;
-    padding: 10px 20px; cursor: pointer;
-    font-family: var(--mono); font-size: .78rem; letter-spacing: .22em; text-transform: uppercase;
-    transition: .2s;
+    background: none; border: 1px solid var(--line2); color: var(--muted);
+    font-family: var(--mono); font-size: .72rem; letter-spacing: .18em;
+    text-transform: uppercase; padding: 11px 22px; cursor: pointer;
+    margin-left: -1px;
   }
-  .tab:hover { color: var(--text); }
-  .tab.active { color: var(--paper); border-bottom-color: var(--paper); }
+  .tab.active { background: var(--paper); color: #000; border-color: var(--paper); }
   .btn-add {
-    margin-left: 18px;
-    background: transparent; color: var(--paper);
-    border: 1px solid var(--paper);
-    padding: 11px 22px; cursor: pointer;
-    font-family: var(--mono); font-size: .74rem; letter-spacing: .2em; text-transform: uppercase;
-    transition: .2s;
+    background: none; border: 1px solid var(--green); color: var(--green);
+    font-family: var(--mono); font-size: .72rem; letter-spacing: .18em;
+    text-transform: uppercase; padding: 11px 22px; cursor: pointer;
+    margin-left: 14px;
   }
-  .btn-add:hover { background: var(--paper); color: #000; }
+  .btn-add:hover { background: var(--green); color: #000; }
 
   /* Légende */
   .legend {
-    display: flex; gap: 26px; justify-content: center; flex-wrap: wrap;
-    font-family: var(--mono); font-size: .68rem; letter-spacing: .16em;
-    text-transform: uppercase; color: var(--muted); margin-bottom: 36px;
+    display: flex; justify-content: center; gap: 22px; flex-wrap: wrap;
+    margin: 22px 0 6px; font-family: var(--mono); font-size: .65rem;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
   }
-  .legend span { display: inline-flex; align-items: center; gap: 9px; }
+  .legend span { display: flex; align-items: center; gap: 8px; }
 
   /* LED */
-  .led { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-  .led.green  { background: var(--green);  box-shadow: 0 0 4px var(--green), 0 0 12px var(--green), 0 0 22px rgba(45,255,138,.5); animation: pulse 2.4s ease-in-out infinite; }
-  .led.orange { background: var(--orange); box-shadow: 0 0 4px var(--orange), 0 0 10px var(--orange); }
-  .led.red    { background: var(--red);    box-shadow: 0 0 4px var(--red), 0 0 10px var(--red); }
-  @keyframes pulse { 50% { opacity: .5; } }
+  .led {
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    margin-right: 9px; vertical-align: middle; flex-shrink: 0;
+  }
+  .led.green { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .led.orange { background: var(--orange); box-shadow: 0 0 8px var(--orange); }
+  .led.red { background: var(--red); box-shadow: 0 0 8px var(--red); }
 
   /* Grille */
   .grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: 34px 26px; padding: 0 28px 100px; max-width: 1240px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 34px 22px; max-width: 1200px; margin: 40px auto 0; padding: 0 24px 90px;
   }
-  .card { cursor: pointer; position: relative; transition: transform .3s; }
-  .card .frame {
-    position: relative; overflow: hidden;
-    border: 1px solid var(--line);
-    background: var(--card2);
-    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
-    transition: border-color .3s;
+  .card { cursor: pointer; transition: transform .2s; }
+  .card:hover { transform: translateY(-3px); }
+  .frame {
+    aspect-ratio: 2 / 3; background: var(--card); border: 1px solid var(--line);
+    overflow: hidden; position: relative;
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
   }
-  .card img { width: 100%; display: block; aspect-ratio: 2/3; object-fit: cover; filter: grayscale(.85) contrast(1.05); transition: .5s; }
-  .card:hover { transform: translateY(-6px); }
-  .card:hover .frame { border-color: var(--paper); }
-  .card:hover img { filter: grayscale(0) contrast(1); transform: scale(1.04); }
-  .card .info { padding: 14px 2px 0; }
-  .card h3 { font-family: var(--serif); font-weight: 600; font-size: 1rem; line-height: 1.25; display: flex; align-items: flex-start; gap: 10px; }
-  .card h3 .led { margin-top: 6px; }
-  .card .sub { font-family: var(--mono); color: var(--muted); font-size: .7rem; margin: 6px 0 0 18px; letter-spacing: .1em; }
-  .card .pris { font-family: var(--mono); color: var(--red); font-size: .68rem; margin: 6px 0 0 18px; letter-spacing: .12em; text-transform: uppercase; }
+  .frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .info { padding: 12px 2px 0; }
+  .info h3 {
+    font-family: var(--serif); font-weight: 600; font-size: .98rem;
+    line-height: 1.3; display: flex; align-items: flex-start;
+  }
+  .info h3 .led { margin-top: 6px; }
+  .info .sub {
+    font-family: var(--mono); font-size: .66rem; color: var(--muted);
+    letter-spacing: .1em; margin-top: 5px;
+  }
+  .info .pris {
+    font-family: var(--mono); font-size: .66rem; color: var(--red);
+    letter-spacing: .08em; margin-top: 5px;
+  }
 
-  /* Fenêtres (compactes) */
+  /* Pied de page */
+  footer {
+    text-align: center; font-family: var(--mono); font-size: .65rem;
+    letter-spacing: .3em; text-transform: uppercase; color: #3a3a3a;
+    padding: 0 0 40px;
+  }
+
+  /* Fenêtres */
   .modal {
     display: none; position: fixed; inset: 0;
     background: rgba(0,0,0,.92); z-index: 1000;
@@ -188,85 +186,96 @@
   .modal.open { display: flex; }
   .modal-content {
     background: #0b0b0b; border: 1px solid var(--line2);
-    max-width: 600px; width: 100%; max-height: 88vh; overflow-y: auto;
-    display: flex; gap: 22px; padding: 26px; position: relative;
-    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
+    max-width: 560px; width: 100%; max-height: 88vh; overflow-y: auto;
+    display: flex; gap: 22px; padding: 24px; position: relative;
+    clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
   }
-  .modal-content > img.thumb {
-    width: 130px; flex: 0 0 130px; align-self: flex-start;
-    border: 1px solid var(--line); cursor: zoom-in; transition: .2s;
+  .modal-content .close {
+    position: absolute; top: 10px; right: 14px; background: none; border: none;
+    color: var(--muted); font-size: 1.6rem; cursor: pointer; line-height: 1; z-index: 2;
   }
-  .modal-content > img.thumb:hover { border-color: var(--paper); }
-  .zoom-hint { font-family: var(--mono); font-size: .58rem; color: #555; letter-spacing: .12em; text-transform: uppercase; margin-top: 6px; text-align: center; }
-  .poster-col { width: 130px; flex: 0 0 130px; align-self: flex-start; }
-  .poster-col img { width: 100%; display: block; border: 1px solid var(--line); cursor: zoom-in; transition: .2s; }
-  .poster-col img:hover { border-color: var(--paper); }
+  .modal-content .close:hover { color: var(--text); }
+  .poster-col { flex-shrink: 0; width: 130px; text-align: center; }
+  .poster-col img {
+    width: 130px; aspect-ratio: 2 / 3; object-fit: cover; display: block;
+    border: 1px solid var(--line); cursor: zoom-in;
+  }
+  .zoom-hint {
+    font-family: var(--mono); font-size: .55rem; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--muted); margin-top: 8px;
+  }
   .modal-text { flex: 1; min-width: 0; }
-  .modal-text h2 { font-family: var(--serif); font-weight: 800; font-size: 1.4rem; line-height: 1.15; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; color: var(--paper); padding-right: 24px; }
-  .modal-text .meta { font-family: var(--mono); color: var(--muted); margin-bottom: 14px; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; }
-  .modal-text p { line-height: 1.6; margin-bottom: 18px; color: #bdbdbd; font-size: .86rem; }
-  .status-line { font-family: var(--mono); font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; padding: 2px 0 12px; }
-  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-  .close {
-    position: absolute; top: 10px; right: 16px; background: none; border: none;
-    color: var(--muted); font-size: 1.7rem; cursor: pointer; transition: .2s; z-index: 2;
+  .modal-text h2 {
+    font-family: var(--serif); font-size: 1.3rem; font-weight: 600;
+    line-height: 1.25; padding-right: 22px; display: flex; align-items: flex-start;
   }
-  .close:hover { color: var(--text); transform: rotate(90deg); }
+  .modal-text h2 .led { margin-top: 7px; }
+  .modal-text .meta {
+    font-family: var(--mono); font-size: .62rem; color: var(--muted);
+    letter-spacing: .1em; margin: 8px 0 14px; text-transform: uppercase;
+  }
+  .modal-text p { font-size: .85rem; line-height: 1.6; color: #cfcfcf; }
+  .status-line {
+    font-family: var(--mono); font-size: .68rem; letter-spacing: .14em;
+    text-transform: uppercase; margin-top: 16px;
+  }
 
-  .btn {
-    background: transparent; color: var(--paper); border: 1px solid var(--paper);
-    padding: 10px 16px; cursor: pointer;
-    font-family: var(--mono); font-size: .68rem; letter-spacing: .14em; text-transform: uppercase;
-    transition: .2s;
+  /* Boîte « offrir » */
+  .offer-box {
+    margin-top: 16px; padding: 14px; border: 1px dashed var(--line2);
   }
-  .btn:hover { background: var(--paper); color: #000; }
+  .offer-box .label {
+    font-family: var(--mono); font-size: .62rem; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+  }
+
+  /* Champs et boutons */
+  input[type="text"] {
+    width: 100%; background: #000; border: none; border-bottom: 1px solid var(--line2);
+    color: var(--text); font-family: var(--mono); font-size: .8rem;
+    padding: 9px 2px; margin-bottom: 12px; outline: none;
+  }
+  input[type="text"]:focus { border-bottom-color: var(--paper); }
+  .btn {
+    display: inline-block; background: none; border: 1px solid var(--orange);
+    color: var(--orange); font-family: var(--mono); font-size: .68rem;
+    letter-spacing: .16em; text-transform: uppercase; padding: 10px 18px;
+    cursor: pointer; margin-right: 8px; margin-bottom: 8px;
+  }
+  .btn:hover { background: var(--orange); color: #000; }
   .btn.green { border-color: var(--green); color: var(--green); }
   .btn.green:hover { background: var(--green); color: #000; }
   .btn.orange { border-color: var(--orange); color: var(--orange); }
-  .btn.orange:hover { background: var(--orange); color: #000; }
-  .btn.danger { border-color: #5a2228; color: #b55; }
-  .btn.danger:hover { background: var(--red); border-color: var(--red); color: #000; }
-  .btn:disabled { border-color: #333; color: #555; cursor: not-allowed; background: none; }
+  .btn.danger { border-color: var(--red); color: var(--red); }
+  .btn.danger:hover { background: var(--red); color: #000; }
+  .btn:disabled { opacity: .4; cursor: default; }
 
-  .modal-text input[type=text], #add-q {
-    width: 100%; padding: 12px 14px; border: 1px solid var(--line2);
-    background: #000; color: var(--text); font-family: var(--mono); font-size: .85rem;
-    margin-bottom: 12px; outline: none; transition: .2s;
-    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
-  }
-  .modal-text input[type=text]:focus { border-color: var(--paper); }
-  #add-results { max-height: 52vh; overflow-y: auto; }
-  #add-results .result { border: 1px solid #181818; margin-bottom: 5px; }
-
-  .offer-box { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }
-  .offer-box .label { font-family: var(--mono); font-size: .64rem; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
-
-  /* Affiche en grand */
+  /* Agrandissement de l'affiche */
   .lightbox {
-    display: none; position: fixed; inset: 0; z-index: 1200;
-    background: rgba(0,0,0,.96); align-items: center; justify-content: center;
-    padding: 20px; cursor: zoom-out;
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,.96);
+    z-index: 1100; align-items: center; justify-content: center; cursor: zoom-out; padding: 20px;
   }
   .lightbox.open { display: flex; }
-  .lightbox img { max-width: 100%; max-height: 100%; box-shadow: 0 0 60px rgba(0,0,0,.9); border: 1px solid var(--line2); }
+  .lightbox img { max-height: 92vh; max-width: 92vw; object-fit: contain; }
 
+  /* Notification */
   .toast {
-    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(10px);
-    background: var(--paper); color: #000; padding: 13px 24px; z-index: 1300;
-    font-family: var(--mono); font-size: .76rem; letter-spacing: .12em; text-transform: uppercase;
-    opacity: 0; pointer-events: none; transition: .3s;
+    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--paper); color: #000; font-family: var(--mono); font-size: .72rem;
+    letter-spacing: .1em; text-transform: uppercase; padding: 12px 20px;
+    opacity: 0; pointer-events: none; transition: .3s; z-index: 1200;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-  footer { text-align: center; padding: 0 0 50px; font-family: var(--mono); font-size: .64rem; letter-spacing: .3em; color: #3d3d3d; text-transform: uppercase; }
 
   ::-webkit-scrollbar { width: 8px; }
   ::-webkit-scrollbar-track { background: #000; }
   ::-webkit-scrollbar-thumb { background: #2a2a2a; }
 
   @media (max-width: 640px) {
-    .modal-content { flex-direction: column; align-items: center; padding: 24px 18px; }
-    .poster-col, .modal-content > img.thumb { width: 110px; flex: none; }
+    .modal-content { flex-direction: column; align-items: center; padding: 22px 18px; }
+    .poster-col { width: 120px; }
+    .poster-col img { width: 120px; }
+    .modal-text { width: 100%; }
     .btn-add { margin: 14px 0 0; }
     .grid { gap: 26px 16px; padding: 0 16px 80px; }
   }
@@ -315,6 +324,7 @@
     from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
   const TMDB_KEY = "e32cd489d269f3ecd619cbcabf155e88";
+  const CODE_RETRAIT = "050324";
   const firebaseConfig = {
     apiKey: "AIzaSyAepwyawObE-3kPJCf9Rh4bjml5rbr-eDQ",
     authDomain: "films-dvd.firebaseapp.com",
@@ -336,7 +346,6 @@
   const searchInput = $("search"), dropdown = $("dropdown"), clearBtn = $("clear");
   const lightbox = $("lightbox"), lightboxImg = $("lightbox-img");
 
-  // Échappe le HTML sans entités (ne peut pas être abîmé par un copier-coller)
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
   const poster = (p, size = "w342") => p ? `https://image.tmdb.org/t/p/${size}${p}` : "";
   const year = d => (d || "").slice(0, 4);
@@ -347,9 +356,27 @@
   }
 
   async function tmdb(path, params = "") {
-    const r = await fetch(`https://api.themoviedb.org/3/${path}?api_key=${TMDB_KEY}&language=fr-FR${params}`);
-    return r.json();
+    try {
+      const r = await fetch(`https://api.themoviedb.org/3/${path}?api_key=${TMDB_KEY}&language=fr-FR${params}`);
+      return await r.json();
+    } catch (e) {
+      console.error(e);
+      return {};
+    }
   }
+
+  function closeModal() { modal.classList.remove("open"); }
+  function openLightbox(src) {
+    lightboxImg.src = src;
+    lightbox.classList.add("open");
+  }
+  function closeLightbox() { lightbox.classList.remove("open"); }
+
+  modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+  lightbox.addEventListener("click", closeLightbox);
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") { closeLightbox(); closeModal(); }
+  });
 
   /* ---------- Chargement ---------- */
   async function init() {
@@ -361,19 +388,20 @@
       ]);
       films = [];
       fSnap.forEach(d => films.push({ id: d.id, ...d.data() }));
+      reservations = new Map();
       rSnap.forEach(d => reservations.set(d.id, d.data().prenom || "quelqu'un"));
+      render();
     } catch (e) {
       console.error(e);
-      toast("Erreur de chargement des données");
+      grid.innerHTML = "<p style='text-align:center;grid-column:1/-1;color:#ff3d4d;font-family:var(--mono);font-size:.8rem'>Impossible de charger la collection</p>";
     }
-    render();
   }
 
   /* ---------- Grille ---------- */
-  // Rouge = quelqu'un l'a offert (wishlist ou collection)
   function ledFor(f) {
     if (reservations.has(f.id)) return "red";
-    return f.statut === "possede" ? "green" : "orange";
+    if (f.statut === "possede") return "green";
+    return "orange";
   }
 
   function render() {
@@ -386,10 +414,11 @@
       grid.innerHTML = "<p style='text-align:center;grid-column:1/-1;color:#7d7d7d;font-family:var(--mono);font-size:.8rem;letter-spacing:.2em;text-transform:uppercase'>Aucun film ici</p>";
       return;
     }
+
     grid.innerHTML = list.map(f => {
       const prenom = reservations.get(f.id);
       return `
-        <div class="card" data-id="${f.id}">
+        <div class="card" data-id="${esc(f.id)}">
           <div class="frame"><img src="${poster(f.poster_path)}" alt="${esc(f.title)}" loading="lazy"></div>
           <div class="info">
             <h3><i class="led ${ledFor(f)}"></i>${esc(f.title)}</h3>
@@ -398,28 +427,59 @@
           </div>
         </div>`;
     }).join("");
+
     grid.querySelectorAll(".card").forEach(c => c.onclick = () => openFilm(c.dataset.id));
   }
 
-  /* ---------- Affiche en grand ---------- */
-  function openLightbox(src) {
-    lightboxImg.src = src;
-    lightbox.classList.add("open");
-  }
-  lightbox.onclick = () => lightbox.classList.remove("open");
-  document.addEventListener("keydown", e => {
-    if (e.key === "Escape") {
-      if (lightbox.classList.contains("open")) lightbox.classList.remove("open");
-      else closeModal();
-    }
+  searchInput.addEventListener("input", () => {
+    const q = searchInput.value.trim().toLowerCase();
+    clearBtn.style.display = q ? "block" : "none";
+    if (!q) { dropdown.classList.remove("open"); render(); return; }
+    const res = films.filter(f => (f.title || "").toLowerCase().includes(q)).slice(0, 8);
+    dropdown.innerHTML = res.length ? res.map(f => `
+      <div class="result" data-id="${esc(f.id)}">
+        <img src="${poster(f.poster_path, "w92")}" alt="">
+        <div>
+          <div class="t"><i class="led ${ledFor(f)}"></i>${esc(f.title)}</div>
+          <div class="m">${f.statut === "possede" ? "Collection" : "Wishlist"} / ${year(f.release_date)}</div>
+        </div>
+      </div>`).join("") : `<div class="empty">Pas dans ma liste</div>`;
+    dropdown.classList.add("open");
+    dropdown.querySelectorAll(".result").forEach(r => r.onclick = () => {
+      dropdown.classList.remove("open");
+      openFilm(r.dataset.id);
+    });
+    render();
   });
 
+  clearBtn.onclick = () => {
+    searchInput.value = "";
+    clearBtn.style.display = "none";
+    dropdown.classList.remove("open");
+    render();
+  };
+
   /* ---------- Fiche d'un film ---------- */
+  const CODE_RETRAIT_CHECK = CODE_RETRAIT;
+
   function openFilm(id) {
     const f = films.find(x => x.id === id);
     if (!f) return;
     const prenom = reservations.get(id);
     const genres = (f.genres || []).map(g => g.name).join(", ");
+    const isWish = f.statut === "wishlist";
+
+    let bloc = "";
+    if (prenom) {
+      bloc = `<div class="status-line" style="color:var(--red)">Offert par ${esc(prenom)}</div>`;
+    } else if (isWish) {
+      bloc = `
+        <div class="offer-box">
+          <div class="label">Tu veux l'offrir ?</div>
+          <input type="text" id="prenom" placeholder="Ton prénom" maxlength="30">
+          <button class="btn" id="btn-offrir">Je l'offre</button>
+        </div>`;
+    }
 
     modalContent.innerHTML = `
       <button class="close">&times;</button>
@@ -431,15 +491,8 @@
         <h2><i class="led ${ledFor(f)}"></i>${esc(f.title)}</h2>
         <div class="meta">${year(f.release_date)}${genres ? " / " + esc(genres) : ""}${f.runtime ? " / " + f.runtime + " min" : ""}</div>
         <p>${esc(f.overview) || "Pas de description disponible."}</p>
-        ${f.statut === "possede" ? `<div class="status-line" style="color:var(--green)">Dans ma collection</div>` : `<div class="status-line" style="color:var(--orange)">Dans ma wishlist</div>`}
-        ${prenom ? `<div class="status-line" style="color:var(--red)">Offert par ${esc(prenom)}</div>` : ""}
-        ${!prenom ? `
-          <div class="offer-box">
-            <div class="label">Tu veux l'offrir ?</div>
-            <input type="text" id="prenom" placeholder="Ton prénom" maxlength="30">
-            <button class="btn" id="btn-offrir">Je l'offre</button>
-          </div>` : ""}
-        <div class="actions" style="margin-top:14px">
+        ${bloc}
+        <div style="margin-top:14px">
           <button class="btn danger" id="btn-retirer">Retirer de la liste</button>
         </div>
       </div>`;
@@ -463,17 +516,23 @@
       } catch (e) {
         console.error(e);
         btn.disabled = false;
-        toast("Erreur, ce film est peut-être déjà pris");
+        toast("Erreur, ce film est peut-être déjà offert");
       }
     };
 
     const rm = $("btn-retirer");
     rm.onclick = async () => {
-      if (!confirm("Retirer « " + f.title + " » de la liste ?")) return;
+      const code = prompt("Code pour retirer « " + f.title + " » :");
+      if (code === null) return;
+      if (code.trim() !== CODE_RETRAIT_CHECK) { toast("Code incorrect"); return; }
       rm.disabled = true;
       try {
+        // On supprime d'abord la réservation (si elle existe), puis le film
+        if (reservations.has(id)) {
+          try { await deleteDoc(doc(db, "reservations", id)); }
+          catch (e) { console.warn("Réservation non supprimée :", e); }
+        }
         await deleteDoc(doc(db, "films", id));
-        try { await deleteDoc(doc(db, "reservations", id)); } catch (e) { /* pas de réservation */ }
         films = films.filter(x => x.id !== id);
         reservations.delete(id);
         closeModal(); render();
@@ -484,46 +543,6 @@
         toast("Erreur : vérifie les règles Firestore");
       }
     };
-  }
-
-  /* ---------- Recherche déroulante ---------- */
-  let timer;
-  searchInput.addEventListener("input", () => {
-    clearBtn.style.display = searchInput.value ? "block" : "none";
-    clearTimeout(timer);
-    timer = setTimeout(runSearch, 250);
-    render();
-  });
-  clearBtn.onclick = () => {
-    searchInput.value = ""; clearBtn.style.display = "none";
-    dropdown.classList.remove("open"); render(); searchInput.focus();
-  };
-  document.addEventListener("click", e => {
-    if (!$("search-wrap").contains(e.target)) dropdown.classList.remove("open");
-  });
-  searchInput.addEventListener("focus", () => { if (dropdown.innerHTML) dropdown.classList.add("open"); });
-
-  function thumb(path) {
-    return path ? `<img src="${poster(path, "w92")}" alt="">` : `<div class="noimg"></div>`;
-  }
-
-  function runSearch() {
-    const q = searchInput.value.trim();
-    if (q.length < 2) { dropdown.classList.remove("open"); dropdown.innerHTML = ""; return; }
-
-    const res = films.filter(f => (f.title || "").toLowerCase().includes(q.toLowerCase())).slice(0, 8);
-    dropdown.innerHTML = res.length ? res.map(f => `
-      <div class="result" data-id="${f.id}">
-        ${thumb(f.poster_path)}
-        <div>
-          <div class="t"><i class="led ${ledFor(f)}"></i>${esc(f.title)}</div>
-          <div class="m">${f.statut === "possede" ? "Collection" : "Wishlist"} / ${year(f.release_date)}</div>
-        </div>
-      </div>`).join("") : `<div class="empty">Pas dans ma liste</div>`;
-    dropdown.classList.add("open");
-    dropdown.querySelectorAll(".result").forEach(r => r.onclick = () => {
-      dropdown.classList.remove("open"); openFilm(r.dataset.id);
-    });
   }
 
   /* ---------- Ajouter un film (TMDB) ---------- */
@@ -538,31 +557,24 @@
       </div>`;
     modal.classList.add("open");
     modalContent.querySelector(".close").onclick = closeModal;
-    const input = $("add-q"); input.focus();
-    let t;
-    input.oninput = () => { clearTimeout(t); t = setTimeout(() => searchAdd(input.value.trim()), 300); };
+    const input = $("add-q");
+    input.focus();
+    input.addEventListener("input", () => searchAdd(input.value.trim()));
   };
 
   async function searchAdd(q) {
     const box = $("add-results");
-    if (!box) return;
     if (q.length < 2) { box.innerHTML = ""; return; }
-    let data;
-    try {
-      data = await tmdb("search/movie", `&query=${encodeURIComponent(q)}`);
-    } catch (e) {
-      box.innerHTML = `<div class="empty">Erreur de connexion à TMDB</div>`;
-      return;
-    }
-    const res = (data.results || []).slice(0, 10);
+    const data = await tmdb("search/movie", `&query=${encodeURIComponent(q)}`);
+    const res = (data.results || []).slice(0, 8);
     box.innerHTML = res.length ? res.map(m => {
       const exists = films.find(f => f.id === String(m.id));
       return `
         <div class="result" data-id="${m.id}" style="${exists ? "opacity:.45" : ""}">
-          ${thumb(m.poster_path)}
+          <img src="${poster(m.poster_path, "w92")}" alt="">
           <div>
             <div class="t">${esc(m.title)}</div>
-            <div class="m"><span class="star">&#9733;</span> ${(m.vote_average || 0).toFixed(1)} / ${year(m.release_date)}${exists ? " / déjà dans la liste" : ""}</div>
+            <div class="m"><span style="color:var(--orange)">&#9733;</span> ${(m.vote_average || 0).toFixed(1)} / ${year(m.release_date)}${exists ? " / déjà dans la liste" : ""}</div>
           </div>
         </div>`;
     }).join("") : `<div class="empty">Aucun résultat</div>`;
@@ -582,15 +594,17 @@
         <h2>${esc(m.title)}</h2>
         <div class="meta">${year(m.release_date)}${m.runtime ? " / " + m.runtime + " min" : ""}</div>
         <p>${esc(m.overview) || "Pas de description disponible."}</p>
-        <div class="actions">
+        <div style="margin-top:18px">
           <button class="btn green" data-s="possede">Je l'ai en DVD</button>
           <button class="btn orange" data-s="wishlist">Je le veux</button>
         </div>
       </div>`;
+    modal.classList.add("open");
     modalContent.querySelector(".close").onclick = closeModal;
     $("poster-small").onclick = () => {
       if (m.poster_path) openLightbox(poster(m.poster_path, "original"));
     };
+
     modalContent.querySelectorAll("[data-s]").forEach(b => b.onclick = async () => {
       b.disabled = true;
       const film = {
@@ -618,10 +632,7 @@
     });
   }
 
-  /* ---------- Divers ---------- */
-  function closeModal() { modal.classList.remove("open"); }
-  modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
-
+  /* ---------- Onglets ---------- */
   document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
     document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
     t.classList.add("active");

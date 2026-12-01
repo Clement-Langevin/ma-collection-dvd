@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ma collection DVD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,500&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #070707;
+    --card: #0e0e0e;
+    --card2: #151515;
+    --line: #262626;
+    --line2: #3a3a3a;
+    --text: #ececec;
+    --muted: #7d7d7d;
+    --green: #2dff8a;
+    --orange: #ffae1a;
+    --red: #ff3d4d;
+    --paper: #f1ece2;
+    --serif: 'Playfair Display', Georgia, serif;
+    --mono: 'Space Mono', ui-monospace, monospace;
+    --sans: 'Inter', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Grain de film */
+  body::before {
+    content: "";
+    position: fixed; inset: -50%;
+    width: 200%; height: 200%;
+    pointer-events: none; z-index: 999;
+    opacity: .16;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    animation: grain 1s steps(6) infinite;
+  }
+  @keyframes grain {
+    0%   { transform: translate(0,0); }
+    20%  { transform: translate(-4%, 3%); }
+    40%  { transform: translate(3%, -5%); }
+    60%  { transform: translate(-5%, -2%); }
+    80%  { transform: translate(4%, 4%); }
+    100% { transform: translate(0,0); }
+  }
+  /* Vignette */
+  body::after {
+    content: "";
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 998;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.75) 100%);
+  }
+
+  /* En-tête */
+  header { text-align: center; padding: 70px 20px 12px; position: relative; }
+  .kicker {
+    font-family: var(--mono); font-size: .72rem; letter-spacing: .35em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 18px;
+  }
+  header h1 {
+    font-family: var(--serif); font-weight: 800;
+    font-size: clamp(2.4rem, 7vw, 4.4rem);
+    line-height: 1; letter-spacing: -.01em; color: var(--paper);
+  }
+  header h1 em { font-style: italic; font-weight: 500; color: #fff; }
+  .rule { width: 60px; height: 1px; background: var(--line2); margin: 26px auto 16px; }
+  header p { color: var(--muted); font-size: .92rem; font-style: italic; font-family: var(--serif); }
+
+  /* Recherche */
+  .search-wrap { position: relative; width: 92%; max-width: 600px; margin: 34px auto 10px; z-index: 50; }
+  .search-box {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(8,8,8,.9);
+    border: 1px solid var(--line2);
+    padding: 0 16px; transition: .25s;
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  }
+  .search-box:focus-within { border-color: var(--paper); background: #0c0c0c; }
+  .search-box svg { width: 17px; height: 17px; stroke: var(--muted); fill: none; stroke-width: 1.6; flex-shrink: 0; }
+  .search-box input {
+    flex: 1; background: none; border: none; outline: none;
+    color: var(--text); font-family: var(--mono); font-size: .92rem;
+    padding: 17px 0; letter-spacing: .03em;
+  }
+  .search-box input::placeholder { color: #555; }
+  .search-box .clear { background: none; border: none; color: var(--muted); font-size: 1.3rem; cursor: pointer; display: none; }
+  .search-box .clear:hover { color: var(--text); }
+
+  .dropdown {
+    display: none; position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+    background: #0a0a0a; border: 1px solid var(--line2);
+    box-shadow: 0 25px 60px rgba(0,0,0,.9);
+    max-height: 70vh; overflow-y: auto;
+  }
+  .dropdown.open { display: block; }
+  .result {
+    display: flex; align-items: center; gap: 16px;
+    padding: 11px 16px; cursor: pointer; transition: .15s;
+    border-bottom: 1px solid #161616;
+  }
+  .result:last-child { border-bottom: none; }
+  .result:hover { background: #151515; }
+  .result img { width: 44px; height: 66px; object-fit: cover; background: var(--card2); filter: grayscale(.4); }
+  .result .t { font-family: var(--serif); font-weight: 600; font-size: 1.02rem; display: flex; align-items: center; gap: 10px; }
+  .result .m { font-family: var(--mono); color: var(--muted); font-size: .72rem; margin-top: 5px; letter-spacing: .06em; text-transform: uppercase; }
+  .star { color: #d9b44a; }
+  .dropdown .empty, #add-results .empty { padding: 20px; text-align: center; color: var(--muted); font-family: var(--mono); font-size: .8rem; }
+
+  /* Onglets */
+  .tabs { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 34px 16px 22px; flex-wrap: wrap; }
+  .tab {
+    background: none; color: var(--muted);
+    border: none; border-bottom: 1px solid transparent;
+    padding: 10px 20px; cursor: pointer;
+    font-family: var(--mono); font-size: .78rem; letter-spacing: .22em; text-transform: uppercase;
+    transition: .2s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--paper); border-bottom-color: var(--paper); }
+  .btn-add {
+    margin-left: 18px;
+    background: transparent; color: var(--paper);
+    border: 1px solid var(--paper);
+    padding: 11px 22px; cursor: pointer;
+    font-family: var(--mono); font-size: .74rem; letter-spacing: .2em; text-transform: uppercase;
+    transition: .2s;
+  }
+  .btn-add:hover { background: var(--paper); color: #000; }
+
+  /* Légende */
+  .legend {
+    display: flex; gap: 26px; justify-content: center; flex-wrap: wrap;
+    font-family: var(--mono); font-size: .68rem; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 36px;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 9px; }
+
+  /* LED */
+  .led { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .led.green  { background: var(--green);  box-shadow: 0 0 4px var(--green), 0 0 12px var(--green), 0 0 22px rgba(45,255,138,.5); animation: pulse 2.4s ease-in-out infinite; }
+  .led.orange { background: var(--orange); box-shadow: 0 0 4px var(--orange), 0 0 10px var(--orange); }
+  .led.red    { background: var(--red);    box-shadow: 0 0 4px var(--red), 0 0 10px var(--red); }
+  @keyframes pulse { 50% { opacity: .5; } }
+
+  /* Grille */
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 34px 26px; padding: 0 28px 100px; max-width: 1240px; margin: 0 auto;
+  }
+  .card { cursor: pointer; position: relative; transition: transform .3s; }
+  .card .frame {
+    position: relative; overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--card2);
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+    transition: border-color .3s;
+  }
+  .card img { width: 100%; display: block; aspect-ratio: 2/3; object-fit: cover; filter: grayscale(.85) contrast(1.05); transition: .5s; }
+  .card:hover { transform: translateY(-6px); }
+  .card:hover .frame { border-color: var(--paper); }
+  .card:hover img { filter: grayscale(0) contrast(1); transform: scale(1.04); }
+  .card .info { padding: 14px 2px 0; }
+  .card h3 { font-family: var(--serif); font-weight: 600; font-size: 1rem; line-height: 1.25; display: flex; align-items: flex-start; gap: 10px; }
+  .card h3 .led { margin-top: 6px; }
+  .card .sub { font-family: var(--mono); color: var(--muted); font-size: .7rem; margin: 6px 0 0 18px; letter-spacing: .1em; }
+  .card .pris { font-family: var(--mono); color: var(--red); font-size: .68rem; margin: 6px 0 0 18px; letter-spacing: .12em; text-transform: uppercase; }
+
+  /* Fenêtres */
+  .modal {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.92); z-index: 1000;
+    align-items: center; justify-content: center; padding: 20px;
+    backdrop-filter: blur(4px);
+  }
+  .modal.open { display: flex; }
+  .modal-content {
+    background: #0b0b0b; border: 1px solid var(--line2);
+    max-width: 760px; width: 100%; max-height: 90vh; overflow-y: auto;
+    display: flex; gap: 30px; padding: 34px; position: relative;
+    clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
+  }
+  .modal-content img { width: 210px; align-self: flex-start; border: 1px solid var(--line); }
+  .modal-text { flex: 1; min-width: 0; }
+  .modal-text h2 { font-family: var(--serif); font-weight: 800; font-size: 1.8rem; line-height: 1.1; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; color: var(--paper); }
+  .modal-text .meta { font-family: var(--mono); color: var(--muted); margin-bottom: 20px; font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; }
+  .modal-text p { line-height: 1.7; margin-bottom: 24px; color: #bdbdbd; font-size: .95rem; }
+  .status-line { font-family: var(--mono); font-size: .76rem; letter-spacing: .16em; text-transform: uppercase; padding-top: 4px; }
+  .close {
+    position: absolute; top: 12px; right: 18px; background: none; border: none;
+    color: var(--muted); font-size: 1.8rem; cursor: pointer; transition: .2s;
+  }
+  .close:hover { color: var(--text); transform: rotate(90deg); }
+
+  .btn {
+    background: transparent; color: var(--paper); border: 1px solid var(--paper);
+    padding: 13px 24px; cursor: pointer; margin: 4px 10px 4px 0;
+    font-family: var(--mono); font-size: .74rem; letter-spacing: .18em; text-transform: uppercase;
+    transition: .2s;
+  }
+  .btn:hover { background: var(--paper); color: #000; }
+  .btn.green { border-color: var(--green); color: var(--green); }
+  .btn.green:hover { background: var(--green); color: #000; }
+  .btn.orange { border-color: var(--orange); color: var(--orange); }
+  .btn.orange:hover { background: var(--orange); color: #000; }
+  .btn:disabled { border-color: #333; color: #555; cursor: not-allowed; background: none; }
+
+  .modal-text input[type=text], #add-q {
+    width: 100%; padding: 14px 16px; border: 1px solid var(--line2);
+    background: #000; color: var(--text); font-family: var(--mono); font-size: .9rem;
+    margin-bottom: 14px; outline: none; transition: .2s;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  }
+  .modal-text input[type=text]:focus { border-color: var(--paper); }
+  #add-results .result { border: 1px solid #181818; margin-bottom: 6px; }
+
+  .toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(10px);
+    background: var(--paper); color: #000; padding: 13px 24px; z-index: 1100;
+    font-family: var(--mono); font-size: .76rem; letter-spacing: .12em; text-transform: uppercase;
+    opacity: 0; pointer-events: none; transition: .3s;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  footer { text-align: center; padding: 0 0 50px; font-family: var(--mono); font-size: .64rem; letter-spacing: .3em; color: #3d3d3d; text-transform: uppercase; }
+
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: #000; }
+  ::-webkit-scrollbar-thumb { background: #2a2a2a; }
+
+  @media (max-width: 640px) {
+    .modal-content { flex-direction: column; align-items: center; padding: 26px 20px; }
+    .modal-content img { width: 55%; }
+    .btn-add { margin: 14px 0 0; }
+    .grid { gap: 26px 16px; padding: 0 16px 80px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">Cinémathèque personnelle</div>
+  <h1>Ma collection <em>DVD</em></h1>
+  <div class="rule"></div>
+
+</header>
+
+<div class="search-wrap" id="search-wrap">
+  <div class="search-box">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input id="search" placeholder="Rechercher un film" autocomplete="off">
+    <button class="clear" id="clear">&times;</button>
+  </div>
+  <div class="dropdown" id="dropdown"></div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" data-tab="possede">Collection</button>
+  <button class="tab" data-tab="wishlist">Wishlist</button>
+  <button class="btn-add" id="btn-add">+ Ajouter un film</button>
+</div>
+
+<div class="legend">
+  <span><i class="led green"></i> Possédé</span>
+  <span><i class="led orange"></i> Souhaité</span>
+  <span><i class="led red"></i> Déjà pris</span>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<footer>Fin de la bobine</footer>
+
+<div class="modal" id="modal"><div class="modal-content" id="modal-content"></div></div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, collection, getDocs, doc, setDoc }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const TMDB_KEY = "e32cd489d269f3ecd619cbcabf155e88";
+  const firebaseConfig = {
+    apiKey: "AIzaSyAepwyawObE-3kPJCf9Rh4bjml5rbr-eDQ",
+    authDomain: "films-dvd.firebaseapp.com",
+    projectId: "films-dvd",
+    storageBucket: "films-dvd.firebasestorage.app",
+    messagingSenderId: "198615214847",
+    appId: "1:198615214847:web:f9e0020c4a94586f56baca"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  let films = [];
+  let reservations = new Map();
+  let currentTab = "possede";
+  const mode = "browse";
+
+  const $ = id => document.getElementById(id);
+  const grid = $("grid"), modal = $("modal"), modalContent = $("modal-content");
+  const searchInput = $("search"), dropdown = $("dropdown"), clearBtn = $("clear");
+
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+    ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" }[c]));
+  const poster = (p, size = "w342") => p ? `https://image.tmdb.org/t/p/${size}${p}` : "";
+  const year = d => (d || "").slice(0, 4);
+
+  function toast(msg) {
+    const t = $("toast"); t.textContent = msg; t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  async function tmdb(path, params = "") {
+    const r = await fetch(`https://api.themoviedb.org/3/${path}?api_key=${TMDB_KEY}&language=fr-FR${params}`);
+    return r.json();
+  }
+
+  /* ---------- Chargement ---------- */
+  async function init() {
+    grid.innerHTML = "<p style='text-align:center;grid-column:1/-1;color:#7d7d7d;font-family:var(--mono);font-size:.8rem;letter-spacing:.2em;text-transform:uppercase'>Chargement</p>";
+
+    const [fSnap, rSnap] = await Promise.all([
+      getDocs(collection(db, "films")),
+      getDocs(collection(db, "reservations"))
+    ]);
+
+    films = [];
+    fSnap.forEach(d => films.push({ id: d.id, ...d.data() }));
+    rSnap.forEach(d => reservations.set(d.id, d.data().prenom || "quelqu'un"));
+
+    render();
+  }
+
+  /* ---------- Grille ---------- */
+  function ledFor(f) {
+    if (f.statut === "possede") return "green";
+    return reservations.has(f.id) ? "red" : "orange";
+  }
+
+  function render() {
+    const q = searchInput.value.trim().toLowerCase();
+    let list = films.filter(f => f.statut === currentTab);
+    if (q) list = list.filter(f => (f.title || "").toLowerCase().includes(q));
+    list.sort((a, b) => (a.title || "").localeCompare(b.title || "", "fr"));
+
+    if (!list.length) {
+      grid.innerHTML = "<p style='text-align:center;grid-column:1/-1;color:#7d7d7d;font-family:var(--mono);font-size:.8rem;letter-spacing:.2em;text-transform:uppercase'>Aucun film ici</p>";
+      return;
+    }
+    grid.innerHTML = list.map(f => {
+      const prenom = reservations.get(f.id);
+      return `
+        <div class="card" data-id="${f.id}">
+          <div class="frame"><img src="${poster(f.poster_path)}" alt="${esc(f.title)}" loading="lazy"></div>
+          <div class="info">
+            <h3><i class="led ${ledFor(f)}"></i>${esc(f.title)}</h3>
+            <div class="sub">${year(f.release_date)}</div>
+            ${f.statut === "wishlist" && prenom ? `<div class="pris">Pris par ${esc(prenom)}</div>` : ""}
+          </div>
+        </div>`;
+    }).join("");
+    grid.querySelectorAll(".card").forEach(c => c.onclick = () => openFilm(c.dataset.id));
+  }
+
+  /* ---------- Fiche d'un film de la liste ---------- */
+  function openFilm(id) {
+    const f = films.find(x => x.id === id);
+    const prenom = reservations.get(id);
+    const genres = (f.genres || []).map(g => g.name).join(", ");
+
+    modalContent.innerHTML = `
+      <button class="close">&times;</button>
+      <img src="${poster(f.poster_path, "w500")}" alt="">
+      <div class="modal-text">
+        <h2><i class="led ${ledFor(f)}"></i>${esc(f.title)}</h2>
+        <div class="meta">${year(f.release_date)}${genres ? " / " + esc(genres) : ""}${f.runtime ? " / " + f.runtime + " min" : ""}</div>
+        <p>${esc(f.overview) || "Pas de description disponible."}</p>
+        ${f.statut === "possede" ? `<div class="status-line" style="color:var(--green)">Dans ma collection</div>` : ""}
+        ${f.statut === "wishlist" && prenom ? `<div class="status-line" style="color:var(--red)">Pris par ${esc(prenom)}</div>` : ""}
+        ${f.statut === "wishlist" && !prenom ? `
+          <input type="text" id="prenom" placeholder="Ton prénom" maxlength="30">
+          <button class="btn" id="btn-offrir">Je l'offre</button>` : ""}
+      </div>`;
+    modal.classList.add("open");
+    modalContent.querySelector(".close").onclick = closeModal;
+
+    const btn = $("btn-offrir");
+    if (btn) btn.onclick = async () => {
+      const p = $("prenom").value.trim();
+      if (!p) { toast("Entre ton prénom"); return; }
+      btn.disabled = true;
+      try {
+        await setDoc(doc(db, "reservations", id), { prenom: p, date: Date.now() });
+        reservations.set(id, p);
+        closeModal(); render();
+        toast("C'est noté, merci");
+      } catch (e) {
+        btn.disabled = false;
+        toast("Erreur, ce film est peut-être déjà pris");
+      }
+    };
+  }
+
+  /* ---------- Recherche déroulante ---------- */
+  let timer;
+  searchInput.addEventListener("input", () => {
+    clearBtn.style.display = searchInput.value ? "block" : "none";
+    clearTimeout(timer);
+    timer = setTimeout(runSearch, 250);
+    render();
+  });
+  clearBtn.onclick = () => {
+    searchInput.value = ""; clearBtn.style.display = "none";
+    dropdown.classList.remove("open"); render(); searchInput.focus();
+  };
+  document.addEventListener("click", e => {
+    if (!$("search-wrap").contains(e.target)) dropdown.classList.remove("open");
+  });
+  searchInput.addEventListener("focus", () => { if (dropdown.innerHTML) dropdown.classList.add("open"); });
+
+  function runSearch() {
+    const q = searchInput.value.trim();
+    if (q.length < 2) { dropdown.classList.remove("open"); dropdown.innerHTML = ""; return; }
+
+    const res = films.filter(f => (f.title || "").toLowerCase().includes(q.toLowerCase())).slice(0, 8);
+    dropdown.innerHTML = res.length ? res.map(f => `
+      <div class="result" data-id="${f.id}">
+        <img src="${poster(f.poster_path, "w92")}" alt="">
+        <div>
+          <div class="t"><i class="led ${ledFor(f)}"></i>${esc(f.title)}</div>
+          <div class="m">${f.statut === "possede" ? "Collection" : "Wishlist"} / ${year(f.release_date)}</div>
+        </div>
+      </div>`).join("") : `<div class="empty">Pas dans ma liste</div>`;
+    dropdown.classList.add("open");
+    dropdown.querySelectorAll(".result").forEach(r => r.onclick = () => {
+      dropdown.classList.remove("open"); openFilm(r.dataset.id);
+    });
+  }
+
+  /* ---------- Ajouter un film (TMDB) ---------- */
+  $("btn-add").onclick = () => {
+    modalContent.innerHTML = `
+      <button class="close">&times;</button>
+      <div class="modal-text" style="width:100%">
+        <h2>Ajouter un film</h2>
+        <div class="meta">Tape le titre, puis choisis le bon résultat</div>
+        <input type="text" id="add-q" placeholder="Titre du film" autocomplete="off">
+        <div id="add-results"></div>
+      </div>`;
+    modal.classList.add("open");
+    modalContent.querySelector(".close").onclick = closeModal;
+    const input = $("add-q"); input.focus();
+    let t;
+    input.oninput = () => { clearTimeout(t); t = setTimeout(() => searchAdd(input.value.trim()), 300); };
+  };
+
+  async function searchAdd(q) {
+    const box = $("add-results");
+    if (q.length < 2) { box.innerHTML = ""; return; }
+    const data = await tmdb("search/movie", `&query=${encodeURIComponent(q)}`);
+    const res = (data.results || []).slice(0, 8);
+    box.innerHTML = res.length ? res.map(m => {
+      const exists = films.find(f => f.id === String(m.id));
+      return `
+        <div class="result" data-id="${m.id}" style="${exists ? "opacity:.45" : ""}">
+          <img src="${poster(m.poster_path, "w92")}" alt="">
+          <div>
+            <div class="t">${esc(m.title)}</div>
+            <div class="m"><span class="star">&#9733;</span> ${(m.vote_average || 0).toFixed(1)} / ${year(m.release_date)}${exists ? " / déjà dans la liste" : ""}</div>
+          </div>
+        </div>`;
+    }).join("") : `<div class="empty">Aucun résultat</div>`;
+    box.querySelectorAll(".result").forEach(r => r.onclick = () => chooseStatus(r.dataset.id));
+  }
+
+  async function chooseStatus(tmdbId) {
+    if (films.find(f => f.id === tmdbId)) { toast("Ce film est déjà dans la liste"); return; }
+    const m = await tmdb(`movie/${tmdbId}`);
+    modalContent.innerHTML = `
+      <button class="close">&times;</button>
+      <img src="${poster(m.poster_path, "w500")}" alt="">
+      <div class="modal-text">
+        <h2>${esc(m.title)}</h2>
+        <div class="meta">${year(m.release_date)}${m.runtime ? " / " + m.runtime + " min" : ""}</div>
+        <p>${esc(m.overview) || "Pas de description disponible."}</p>
+        <button class="btn green" data-s="possede">Je l'ai en DVD</button>
+        <button class="btn orange" data-s="wishlist">Je le veux</button>
+      </div>`;
+    modalContent.querySelector(".close").onclick = closeModal;
+    modalContent.querySelectorAll("[data-s]").forEach(b => b.onclick = async () => {
+      b.disabled = true;
+      const film = {
+        statut: b.dataset.s,
+        title: m.title,
+        poster_path: m.poster_path || "",
+        release_date: m.release_date || "",
+        overview: m.overview || "",
+        runtime: m.runtime || 0,
+        genres: (m.genres || []).map(g => ({ name: g.name })),
+        date: Date.now()
+      };
+      try {
+        await setDoc(doc(db, "films", String(m.id)), film);
+        films.push({ id: String(m.id), ...film });
+        currentTab = film.statut;
+        document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x.dataset.tab === currentTab));
+        closeModal(); render();
+        toast("Film ajouté");
+      } catch (e) {
+        b.disabled = false;
+        toast("Erreur lors de l'ajout");
+      }
+    });
+  }
+
+  /* ---------- Divers ---------- */
+  function closeModal() { modal.classList.remove("open"); }
+  modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+
+  document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+    t.classList.add("active");
+    currentTab = t.dataset.tab;
+    render();
+  });
+
+  init();
+</script>
+</body>
+</html>

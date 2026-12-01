@@ -153,7 +153,11 @@
     overflow: hidden; position: relative;
     clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
   }
-  .frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .frame img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    filter: grayscale(100%); transition: filter .4s ease, transform .4s ease;
+  }
+  .card:hover .frame img { filter: grayscale(0%); transform: scale(1.04); }
   .info { padding: 12px 2px 0; }
   .info h3 {
     font-family: var(--serif); font-weight: 600; font-size: .98rem;
@@ -377,6 +381,9 @@
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") { closeLightbox(); closeModal(); }
   });
+  document.addEventListener("click", e => {
+    if (!$("search-wrap").contains(e.target)) dropdown.classList.remove("open");
+  });
 
   /* ---------- Chargement ---------- */
   async function init() {
@@ -431,11 +438,14 @@
     grid.querySelectorAll(".card").forEach(c => c.onclick = () => openFilm(c.dataset.id));
   }
 
+  /* ---------- Recherche (hors films déjà présents) ---------- */
   searchInput.addEventListener("input", () => {
     const q = searchInput.value.trim().toLowerCase();
     clearBtn.style.display = q ? "block" : "none";
     if (!q) { dropdown.classList.remove("open"); render(); return; }
-    const res = films.filter(f => (f.title || "").toLowerCase().includes(q)).slice(0, 8);
+    const res = films
+      .filter(f => (f.title || "").toLowerCase().includes(q))
+      .slice(0, 8);
     dropdown.innerHTML = res.length ? res.map(f => `
       <div class="result" data-id="${esc(f.id)}">
         <img src="${poster(f.poster_path, "w92")}" alt="">
@@ -457,11 +467,10 @@
     clearBtn.style.display = "none";
     dropdown.classList.remove("open");
     render();
+    searchInput.focus();
   };
 
   /* ---------- Fiche d'un film ---------- */
-  const CODE_RETRAIT_CHECK = CODE_RETRAIT;
-
   function openFilm(id) {
     const f = films.find(x => x.id === id);
     if (!f) return;
@@ -524,10 +533,9 @@
     rm.onclick = async () => {
       const code = prompt("Code pour retirer « " + f.title + " » :");
       if (code === null) return;
-      if (code.trim() !== CODE_RETRAIT_CHECK) { toast("Code incorrect"); return; }
+      if (code.trim() !== CODE_RETRAIT) { toast("Code incorrect"); return; }
       rm.disabled = true;
       try {
-        // On supprime d'abord la réservation (si elle existe), puis le film
         if (reservations.has(id)) {
           try { await deleteDoc(doc(db, "reservations", id)); }
           catch (e) { console.warn("Réservation non supprimée :", e); }

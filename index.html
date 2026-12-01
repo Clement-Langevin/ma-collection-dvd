@@ -74,7 +74,6 @@
   }
   header h1 em { font-style: italic; font-weight: 500; color: #fff; }
   .rule { width: 60px; height: 1px; background: var(--line2); margin: 26px auto 16px; }
-  header p { color: var(--muted); font-size: .92rem; font-style: italic; font-family: var(--serif); }
 
   /* Recherche */
   .search-wrap { position: relative; width: 92%; max-width: 600px; margin: 34px auto 10px; z-index: 50; }
@@ -104,15 +103,19 @@
   }
   .dropdown.open { display: block; }
   .result {
-    display: flex; align-items: center; gap: 16px;
-    padding: 11px 16px; cursor: pointer; transition: .15s;
+    display: flex; align-items: center; gap: 14px;
+    padding: 9px 14px; cursor: pointer; transition: .15s;
     border-bottom: 1px solid #161616;
   }
   .result:last-child { border-bottom: none; }
   .result:hover { background: #151515; }
-  .result img { width: 44px; height: 66px; object-fit: cover; background: var(--card2); filter: grayscale(.4); }
-  .result .t { font-family: var(--serif); font-weight: 600; font-size: 1.02rem; display: flex; align-items: center; gap: 10px; }
-  .result .m { font-family: var(--mono); color: var(--muted); font-size: .72rem; margin-top: 5px; letter-spacing: .06em; text-transform: uppercase; }
+  .result img, .result .noimg {
+    width: 42px; height: 63px; flex: 0 0 42px;
+    object-fit: cover; background: var(--card2); filter: grayscale(.3);
+    border: 1px solid var(--line);
+  }
+  .result .t { font-family: var(--serif); font-weight: 600; font-size: 1rem; display: flex; align-items: center; gap: 10px; }
+  .result .m { font-family: var(--mono); color: var(--muted); font-size: .7rem; margin-top: 5px; letter-spacing: .06em; text-transform: uppercase; }
   .star { color: #d9b44a; }
   .dropdown .empty, #add-results .empty { padding: 20px; text-align: center; color: var(--muted); font-family: var(--mono); font-size: .8rem; }
 
@@ -175,7 +178,7 @@
   .card .sub { font-family: var(--mono); color: var(--muted); font-size: .7rem; margin: 6px 0 0 18px; letter-spacing: .1em; }
   .card .pris { font-family: var(--mono); color: var(--red); font-size: .68rem; margin: 6px 0 0 18px; letter-spacing: .12em; text-transform: uppercase; }
 
-  /* Fenêtres */
+  /* Fenêtres (compactes) */
   .modal {
     display: none; position: fixed; inset: 0;
     background: rgba(0,0,0,.92); z-index: 1000;
@@ -185,26 +188,35 @@
   .modal.open { display: flex; }
   .modal-content {
     background: #0b0b0b; border: 1px solid var(--line2);
-    max-width: 760px; width: 100%; max-height: 90vh; overflow-y: auto;
-    display: flex; gap: 30px; padding: 34px; position: relative;
-    clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
+    max-width: 600px; width: 100%; max-height: 88vh; overflow-y: auto;
+    display: flex; gap: 22px; padding: 26px; position: relative;
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
   }
-  .modal-content img { width: 210px; align-self: flex-start; border: 1px solid var(--line); }
+  .modal-content > img.thumb {
+    width: 130px; flex: 0 0 130px; align-self: flex-start;
+    border: 1px solid var(--line); cursor: zoom-in; transition: .2s;
+  }
+  .modal-content > img.thumb:hover { border-color: var(--paper); }
+  .zoom-hint { font-family: var(--mono); font-size: .58rem; color: #555; letter-spacing: .12em; text-transform: uppercase; margin-top: 6px; text-align: center; }
+  .poster-col { width: 130px; flex: 0 0 130px; align-self: flex-start; }
+  .poster-col img { width: 100%; display: block; border: 1px solid var(--line); cursor: zoom-in; transition: .2s; }
+  .poster-col img:hover { border-color: var(--paper); }
   .modal-text { flex: 1; min-width: 0; }
-  .modal-text h2 { font-family: var(--serif); font-weight: 800; font-size: 1.8rem; line-height: 1.1; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; color: var(--paper); }
-  .modal-text .meta { font-family: var(--mono); color: var(--muted); margin-bottom: 20px; font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; }
-  .modal-text p { line-height: 1.7; margin-bottom: 24px; color: #bdbdbd; font-size: .95rem; }
-  .status-line { font-family: var(--mono); font-size: .76rem; letter-spacing: .16em; text-transform: uppercase; padding-top: 4px; }
+  .modal-text h2 { font-family: var(--serif); font-weight: 800; font-size: 1.4rem; line-height: 1.15; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; color: var(--paper); padding-right: 24px; }
+  .modal-text .meta { font-family: var(--mono); color: var(--muted); margin-bottom: 14px; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; }
+  .modal-text p { line-height: 1.6; margin-bottom: 18px; color: #bdbdbd; font-size: .86rem; }
+  .status-line { font-family: var(--mono); font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; padding: 2px 0 12px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
   .close {
-    position: absolute; top: 12px; right: 18px; background: none; border: none;
-    color: var(--muted); font-size: 1.8rem; cursor: pointer; transition: .2s;
+    position: absolute; top: 10px; right: 16px; background: none; border: none;
+    color: var(--muted); font-size: 1.7rem; cursor: pointer; transition: .2s; z-index: 2;
   }
   .close:hover { color: var(--text); transform: rotate(90deg); }
 
   .btn {
     background: transparent; color: var(--paper); border: 1px solid var(--paper);
-    padding: 13px 24px; cursor: pointer; margin: 4px 10px 4px 0;
-    font-family: var(--mono); font-size: .74rem; letter-spacing: .18em; text-transform: uppercase;
+    padding: 10px 16px; cursor: pointer;
+    font-family: var(--mono); font-size: .68rem; letter-spacing: .14em; text-transform: uppercase;
     transition: .2s;
   }
   .btn:hover { background: var(--paper); color: #000; }
@@ -212,20 +224,35 @@
   .btn.green:hover { background: var(--green); color: #000; }
   .btn.orange { border-color: var(--orange); color: var(--orange); }
   .btn.orange:hover { background: var(--orange); color: #000; }
+  .btn.danger { border-color: #5a2228; color: #b55; }
+  .btn.danger:hover { background: var(--red); border-color: var(--red); color: #000; }
   .btn:disabled { border-color: #333; color: #555; cursor: not-allowed; background: none; }
 
   .modal-text input[type=text], #add-q {
-    width: 100%; padding: 14px 16px; border: 1px solid var(--line2);
-    background: #000; color: var(--text); font-family: var(--mono); font-size: .9rem;
-    margin-bottom: 14px; outline: none; transition: .2s;
+    width: 100%; padding: 12px 14px; border: 1px solid var(--line2);
+    background: #000; color: var(--text); font-family: var(--mono); font-size: .85rem;
+    margin-bottom: 12px; outline: none; transition: .2s;
     clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
   }
   .modal-text input[type=text]:focus { border-color: var(--paper); }
-  #add-results .result { border: 1px solid #181818; margin-bottom: 6px; }
+  #add-results { max-height: 52vh; overflow-y: auto; }
+  #add-results .result { border: 1px solid #181818; margin-bottom: 5px; }
+
+  .offer-box { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }
+  .offer-box .label { font-family: var(--mono); font-size: .64rem; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+
+  /* Affiche en grand */
+  .lightbox {
+    display: none; position: fixed; inset: 0; z-index: 1200;
+    background: rgba(0,0,0,.96); align-items: center; justify-content: center;
+    padding: 20px; cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 100%; max-height: 100%; box-shadow: 0 0 60px rgba(0,0,0,.9); border: 1px solid var(--line2); }
 
   .toast {
     position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(10px);
-    background: var(--paper); color: #000; padding: 13px 24px; z-index: 1100;
+    background: var(--paper); color: #000; padding: 13px 24px; z-index: 1300;
     font-family: var(--mono); font-size: .76rem; letter-spacing: .12em; text-transform: uppercase;
     opacity: 0; pointer-events: none; transition: .3s;
   }
@@ -238,8 +265,8 @@
   ::-webkit-scrollbar-thumb { background: #2a2a2a; }
 
   @media (max-width: 640px) {
-    .modal-content { flex-direction: column; align-items: center; padding: 26px 20px; }
-    .modal-content img { width: 55%; }
+    .modal-content { flex-direction: column; align-items: center; padding: 24px 18px; }
+    .poster-col, .modal-content > img.thumb { width: 110px; flex: none; }
     .btn-add { margin: 14px 0 0; }
     .grid { gap: 26px 16px; padding: 0 16px 80px; }
   }
@@ -251,7 +278,6 @@
   <div class="kicker">Cinémathèque personnelle</div>
   <h1>Ma collection <em>DVD</em></h1>
   <div class="rule"></div>
-
 </header>
 
 <div class="search-wrap" id="search-wrap">
@@ -272,7 +298,7 @@
 <div class="legend">
   <span><i class="led green"></i> Possédé</span>
   <span><i class="led orange"></i> Souhaité</span>
-  <span><i class="led red"></i> Déjà pris</span>
+  <span><i class="led red"></i> Déjà offert</span>
 </div>
 
 <div class="grid" id="grid"></div>
@@ -280,11 +306,12 @@
 <footer>Fin de la bobine</footer>
 
 <div class="modal" id="modal"><div class="modal-content" id="modal-content"></div></div>
+<div class="lightbox" id="lightbox"><img id="lightbox-img" alt=""></div>
 <div class="toast" id="toast"></div>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getFirestore, collection, getDocs, doc, setDoc }
+  import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc }
     from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
   const TMDB_KEY = "e32cd489d269f3ecd619cbcabf155e88";
@@ -307,8 +334,9 @@
   const $ = id => document.getElementById(id);
   const grid = $("grid"), modal = $("modal"), modalContent = $("modal-content");
   const searchInput = $("search"), dropdown = $("dropdown"), clearBtn = $("clear");
+  const lightbox = $("lightbox"), lightboxImg = $("lightbox-img");
 
-  // Échappe le HTML sans utiliser d'entités (ne peut pas être abîmé par un copier-coller)
+  // Échappe le HTML sans entités (ne peut pas être abîmé par un copier-coller)
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
   const poster = (p, size = "w342") => p ? `https://image.tmdb.org/t/p/${size}${p}` : "";
   const year = d => (d || "").slice(0, 4);
@@ -326,13 +354,11 @@
   /* ---------- Chargement ---------- */
   async function init() {
     grid.innerHTML = "<p style='text-align:center;grid-column:1/-1;color:#7d7d7d;font-family:var(--mono);font-size:.8rem;letter-spacing:.2em;text-transform:uppercase'>Chargement</p>";
-
     try {
       const [fSnap, rSnap] = await Promise.all([
         getDocs(collection(db, "films")),
         getDocs(collection(db, "reservations"))
       ]);
-
       films = [];
       fSnap.forEach(d => films.push({ id: d.id, ...d.data() }));
       rSnap.forEach(d => reservations.set(d.id, d.data().prenom || "quelqu'un"));
@@ -340,14 +366,14 @@
       console.error(e);
       toast("Erreur de chargement des données");
     }
-
     render();
   }
 
   /* ---------- Grille ---------- */
+  // Rouge = quelqu'un l'a offert (wishlist ou collection)
   function ledFor(f) {
-    if (f.statut === "possede") return "green";
-    return reservations.has(f.id) ? "red" : "orange";
+    if (reservations.has(f.id)) return "red";
+    return f.statut === "possede" ? "green" : "orange";
   }
 
   function render() {
@@ -368,14 +394,27 @@
           <div class="info">
             <h3><i class="led ${ledFor(f)}"></i>${esc(f.title)}</h3>
             <div class="sub">${year(f.release_date)}</div>
-            ${f.statut === "wishlist" && prenom ? `<div class="pris">Pris par ${esc(prenom)}</div>` : ""}
+            ${prenom ? `<div class="pris">Offert par ${esc(prenom)}</div>` : ""}
           </div>
         </div>`;
     }).join("");
     grid.querySelectorAll(".card").forEach(c => c.onclick = () => openFilm(c.dataset.id));
   }
 
-  /* ---------- Fiche d'un film de la liste ---------- */
+  /* ---------- Affiche en grand ---------- */
+  function openLightbox(src) {
+    lightboxImg.src = src;
+    lightbox.classList.add("open");
+  }
+  lightbox.onclick = () => lightbox.classList.remove("open");
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+      if (lightbox.classList.contains("open")) lightbox.classList.remove("open");
+      else closeModal();
+    }
+  });
+
+  /* ---------- Fiche d'un film ---------- */
   function openFilm(id) {
     const f = films.find(x => x.id === id);
     if (!f) return;
@@ -384,19 +423,32 @@
 
     modalContent.innerHTML = `
       <button class="close">&times;</button>
-      <img src="${poster(f.poster_path, "w500")}" alt="">
+      <div class="poster-col">
+        <img src="${poster(f.poster_path, "w342")}" alt="" id="poster-small">
+        <div class="zoom-hint">Cliquer pour agrandir</div>
+      </div>
       <div class="modal-text">
         <h2><i class="led ${ledFor(f)}"></i>${esc(f.title)}</h2>
         <div class="meta">${year(f.release_date)}${genres ? " / " + esc(genres) : ""}${f.runtime ? " / " + f.runtime + " min" : ""}</div>
         <p>${esc(f.overview) || "Pas de description disponible."}</p>
-        ${f.statut === "possede" ? `<div class="status-line" style="color:var(--green)">Dans ma collection</div>` : ""}
-        ${f.statut === "wishlist" && prenom ? `<div class="status-line" style="color:var(--red)">Pris par ${esc(prenom)}</div>` : ""}
-        ${f.statut === "wishlist" && !prenom ? `
-          <input type="text" id="prenom" placeholder="Ton prénom" maxlength="30">
-          <button class="btn" id="btn-offrir">Je l'offre</button>` : ""}
+        ${f.statut === "possede" ? `<div class="status-line" style="color:var(--green)">Dans ma collection</div>` : `<div class="status-line" style="color:var(--orange)">Dans ma wishlist</div>`}
+        ${prenom ? `<div class="status-line" style="color:var(--red)">Offert par ${esc(prenom)}</div>` : ""}
+        ${!prenom ? `
+          <div class="offer-box">
+            <div class="label">Tu veux l'offrir ?</div>
+            <input type="text" id="prenom" placeholder="Ton prénom" maxlength="30">
+            <button class="btn" id="btn-offrir">Je l'offre</button>
+          </div>` : ""}
+        <div class="actions" style="margin-top:14px">
+          <button class="btn danger" id="btn-retirer">Retirer de la liste</button>
+        </div>
       </div>`;
     modal.classList.add("open");
     modalContent.querySelector(".close").onclick = closeModal;
+
+    $("poster-small").onclick = () => {
+      if (f.poster_path) openLightbox(poster(f.poster_path, "original"));
+    };
 
     const btn = $("btn-offrir");
     if (btn) btn.onclick = async () => {
@@ -409,8 +461,27 @@
         closeModal(); render();
         toast("C'est noté, merci");
       } catch (e) {
+        console.error(e);
         btn.disabled = false;
         toast("Erreur, ce film est peut-être déjà pris");
+      }
+    };
+
+    const rm = $("btn-retirer");
+    rm.onclick = async () => {
+      if (!confirm("Retirer « " + f.title + " » de la liste ?")) return;
+      rm.disabled = true;
+      try {
+        await deleteDoc(doc(db, "films", id));
+        try { await deleteDoc(doc(db, "reservations", id)); } catch (e) { /* pas de réservation */ }
+        films = films.filter(x => x.id !== id);
+        reservations.delete(id);
+        closeModal(); render();
+        toast("Film retiré");
+      } catch (e) {
+        console.error(e);
+        rm.disabled = false;
+        toast("Erreur : vérifie les règles Firestore");
       }
     };
   }
@@ -432,6 +503,10 @@
   });
   searchInput.addEventListener("focus", () => { if (dropdown.innerHTML) dropdown.classList.add("open"); });
 
+  function thumb(path) {
+    return path ? `<img src="${poster(path, "w92")}" alt="">` : `<div class="noimg"></div>`;
+  }
+
   function runSearch() {
     const q = searchInput.value.trim();
     if (q.length < 2) { dropdown.classList.remove("open"); dropdown.innerHTML = ""; return; }
@@ -439,7 +514,7 @@
     const res = films.filter(f => (f.title || "").toLowerCase().includes(q.toLowerCase())).slice(0, 8);
     dropdown.innerHTML = res.length ? res.map(f => `
       <div class="result" data-id="${f.id}">
-        <img src="${poster(f.poster_path, "w92")}" alt="">
+        ${thumb(f.poster_path)}
         <div>
           <div class="t"><i class="led ${ledFor(f)}"></i>${esc(f.title)}</div>
           <div class="m">${f.statut === "possede" ? "Collection" : "Wishlist"} / ${year(f.release_date)}</div>
@@ -479,12 +554,12 @@
       box.innerHTML = `<div class="empty">Erreur de connexion à TMDB</div>`;
       return;
     }
-    const res = (data.results || []).slice(0, 8);
+    const res = (data.results || []).slice(0, 10);
     box.innerHTML = res.length ? res.map(m => {
       const exists = films.find(f => f.id === String(m.id));
       return `
         <div class="result" data-id="${m.id}" style="${exists ? "opacity:.45" : ""}">
-          <img src="${poster(m.poster_path, "w92")}" alt="">
+          ${thumb(m.poster_path)}
           <div>
             <div class="t">${esc(m.title)}</div>
             <div class="m"><span class="star">&#9733;</span> ${(m.vote_average || 0).toFixed(1)} / ${year(m.release_date)}${exists ? " / déjà dans la liste" : ""}</div>
@@ -499,15 +574,23 @@
     const m = await tmdb(`movie/${tmdbId}`);
     modalContent.innerHTML = `
       <button class="close">&times;</button>
-      <img src="${poster(m.poster_path, "w500")}" alt="">
+      <div class="poster-col">
+        <img src="${poster(m.poster_path, "w342")}" alt="" id="poster-small">
+        <div class="zoom-hint">Cliquer pour agrandir</div>
+      </div>
       <div class="modal-text">
         <h2>${esc(m.title)}</h2>
         <div class="meta">${year(m.release_date)}${m.runtime ? " / " + m.runtime + " min" : ""}</div>
         <p>${esc(m.overview) || "Pas de description disponible."}</p>
-        <button class="btn green" data-s="possede">Je l'ai en DVD</button>
-        <button class="btn orange" data-s="wishlist">Je le veux</button>
+        <div class="actions">
+          <button class="btn green" data-s="possede">Je l'ai en DVD</button>
+          <button class="btn orange" data-s="wishlist">Je le veux</button>
+        </div>
       </div>`;
     modalContent.querySelector(".close").onclick = closeModal;
+    $("poster-small").onclick = () => {
+      if (m.poster_path) openLightbox(poster(m.poster_path, "original"));
+    };
     modalContent.querySelectorAll("[data-s]").forEach(b => b.onclick = async () => {
       b.disabled = true;
       const film = {
